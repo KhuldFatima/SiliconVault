@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="SiliconVault.vcxproj" />
+  <Project Path="SiliconVault.vcxproj" Id="59fcda13-4dc8-4e2b-8431-a95e36946176" />
 </Solution>
