@@ -145,7 +145,17 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <MASM Include="decryption.asm" />
+    <MASM Include="encryption.asm" />
+    <MASM Include="fileio.asm" />
+    <MASM Include="hardware.asm" />
+    <MASM Include="integrity.asm" />
+    <MASM Include="interface.asm" />
+    <MASM Include="logger.asm" />
     <MASM Include="main.asm" />
+    <MASM Include="menu.asm" />
+    <MASM Include="shredder.asm" />
+    <MASM Include="validation.asm" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

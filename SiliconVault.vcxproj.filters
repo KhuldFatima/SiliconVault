@@ -18,5 +18,35 @@
     <MASM Include="main.asm">
       <Filter>Source Files</Filter>
     </MASM>
+    <MASM Include="menu.asm">
+      <Filter>Source Files</Filter>
+    </MASM>
+    <MASM Include="interface.asm">
+      <Filter>Source Files</Filter>
+    </MASM>
+    <MASM Include="hardware.asm">
+      <Filter>Source Files</Filter>
+    </MASM>
+    <MASM Include="fileio.asm">
+      <Filter>Source Files</Filter>
+    </MASM>
+    <MASM Include="encryption.asm">
+      <Filter>Source Files</Filter>
+    </MASM>
+    <MASM Include="decryption.asm">
+      <Filter>Source Files</Filter>
+    </MASM>
+    <MASM Include="shredder.asm">
+      <Filter>Source Files</Filter>
+    </MASM>
+    <MASM Include="integrity.asm">
+      <Filter>Source Files</Filter>
+    </MASM>
+    <MASM Include="validation.asm">
+      <Filter>Source Files</Filter>
+    </MASM>
+    <MASM Include="logger.asm">
+      <Filter>Source Files</Filter>
+    </MASM>
   </ItemGroup>
 </Project>
