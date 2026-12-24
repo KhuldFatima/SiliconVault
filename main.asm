@@ -1,13 +1,12 @@
 INCLUDE Irvine32.inc
 
-; External procedure declaration
-DisplayHardwareInfo PROTO
+RunMenu PROTO
 
 .code
 
 main PROC
 
-    call DisplayHardwareInfo
+    call RunMenu
 
     exit
 
