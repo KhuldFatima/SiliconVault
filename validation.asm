@@ -18,7 +18,7 @@ ReadChoice PROC
     movzx eax, choiceText
     sub eax, '0'
 
-    cmp eax, 3
+    cmp eax, 4
     ja badInput
 
     ret
