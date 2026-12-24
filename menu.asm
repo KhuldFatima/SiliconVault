@@ -6,6 +6,7 @@ PreviewFile PROTO
 DisplayHardwareInfo PROTO
 EncryptSample PROTO
 DecryptSample PROTO
+CheckFiles PROTO
 
 .data
 
@@ -13,10 +14,11 @@ DecryptSample PROTO
             BYTE "2. Hex preview (16 bytes)",13,10
             BYTE "3. Encrypt test.txt",13,10
             BYTE "4. Decrypt test.svlt",13,10
+            BYTE "5. Verify file integrity",13,10
             BYTE "0. Exit",13,10
             BYTE "Choice: ",0
 
-    invalidMsg BYTE "Please enter a number from 0 to 4.",0
+    invalidMsg BYTE "Please enter a number from 0 to 5.",0
 
 .code
 
@@ -46,6 +48,9 @@ again:
     cmp eax, 4
     je decryptPage
 
+    cmp eax, 5
+    je comparePage
+
     mov edx, OFFSET invalidMsg
     call WriteString
 
@@ -69,6 +74,11 @@ encryptPage:
 decryptPage:
 
     call DecryptSample
+    jmp pausePage
+
+comparePage:
+
+    call CheckFiles
 
 pausePage:
 
