@@ -5,10 +5,12 @@ CryptProtectData PROTO STDCALL :DWORD,:DWORD,:DWORD,:DWORD,:DWORD,:DWORD,:DWORD
 
 LocalFree PROTO STDCALL :DWORD
 
+AskPaths PROTO :DWORD, :DWORD, :DWORD
+
 .data
 
-    srcName BYTE "test.txt",0
-    dstName BYTE "test.svlt",0
+    srcName BYTE 260 DUP(0)
+    dstName BYTE 260 DUP(0)
 
     plainBuf BYTE 4097 DUP(?)
 
@@ -17,17 +19,29 @@ LocalFree PROTO STDCALL :DWORD
 
     countIO DWORD ?
 
-    okMsg BYTE "Created test.svlt. Original unchanged.",0
-    badFile BYTE "Check test.txt (1-4096 bytes).",0
+    okMsg BYTE "Encryption successful. Original unchanged.",0
+    badFile BYTE "Invalid file. Supported size: 1-4096 bytes.",0
     badCrypt BYTE "Windows encryption failed.",0
-    badSave BYTE "Cannot create test.svlt. Check if it exists.",0
+    badSave BYTE "Cannot create output. Check path or existing file.",0
     badWrite BYTE "Write incomplete. Do not use output.",0
 
 .code
 
 EncryptSample PROC USES ebx esi
 
+    ; Request file paths
+
+    invoke AskPaths, ADDR srcName, ADDR dstName, 0
+
+    test eax, eax
+    jnz pathsReady
+
+    ret
+
+pathsReady:
+
     ; Open original file
+
     mov edx, OFFSET srcName
     call OpenInputFile
 
@@ -37,16 +51,20 @@ EncryptSample PROC USES ebx esi
     mov ebx, eax
 
     ; Read file contents
+
     invoke ReadFile, ebx, ADDR plainBuf, 4097, ADDR countIO, 0
 
     mov esi, eax
+
     invoke CloseHandle, ebx
 
     test esi, esi
     jz inputError
 
     ; Validate file size
+
     mov eax, countIO
+
     test eax, eax
     jz inputError
 
@@ -56,12 +74,14 @@ EncryptSample PROC USES ebx esi
     mov inBlob, eax
 
     ; Encrypt using Windows DPAPI
+
     invoke CryptProtectData, ADDR inBlob, 0, 0, 0, 0, 1, ADDR outBlob
 
     test eax, eax
     jz cryptoError
 
-    ; Create new encrypted file
+    ; Create encrypted output file
+
     mov esi, OFFSET badSave
 
     invoke CreateFile, ADDR dstName, GENERIC_WRITE, 0, 0, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, 0
@@ -72,13 +92,15 @@ EncryptSample PROC USES ebx esi
     mov ebx, eax
     mov esi, OFFSET badWrite
 
-    ; Write encrypted contents
+    ; Write encrypted data
+
     invoke WriteFile, ebx, outBlob[4], outBlob, ADDR countIO, 0
 
     test eax, eax
     jz closeOutput
 
     mov eax, countIO
+
     cmp eax, outBlob
     jne closeOutput
 
@@ -108,6 +130,7 @@ reportResult:
 
     call WriteString
     call Crlf
+
     ret
 
 EncryptSample ENDP
