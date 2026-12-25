@@ -1,9 +1,11 @@
 INCLUDE Irvine32.inc
 
+AskPaths PROTO :DWORD, :DWORD, :DWORD
+
 .data
 
-    original BYTE "test.txt",0
-    restored BYTE "restored.txt",0
+    original BYTE 260 DUP(0)
+    restored BYTE 260 DUP(0)
 
     bufA BYTE 512 DUP(?)
     bufB BYTE 512 DUP(?)
@@ -23,9 +25,22 @@ CheckFiles PROC USES ebx esi edi
 
     LOCAL hA:DWORD, hB:DWORD
 
+    ; Request both file paths
+
+    invoke AskPaths, ADDR original, ADDR restored, 1
+
+    test eax, eax
+    jnz pathsReady
+
+    mov eax, 2
+    ret
+
+pathsReady:
+
     mov ebx, 2
 
-    ; Open original file
+    ; Open first file
+
     mov edx, OFFSET original
     call OpenInputFile
 
@@ -34,7 +49,8 @@ CheckFiles PROC USES ebx esi edi
 
     mov hA, eax
 
-    ; Open restored file
+    ; Open second file
+
     mov edx, OFFSET restored
     call OpenInputFile
 
@@ -45,29 +61,34 @@ CheckFiles PROC USES ebx esi edi
 
 nextBlock:
 
-    ; Read original file
+    ; Read first file
+
     invoke ReadFile, hA, ADDR bufA, 512, ADDR nA, 0
 
     test eax, eax
     jz closeBoth
 
-    ; Read restored file
+    ; Read second file
+
     invoke ReadFile, hB, ADDR bufB, 512, ADDR nB, 0
 
     test eax, eax
     jz closeBoth
 
     ; Compare number of bytes
+
     mov ecx, nA
     cmp ecx, nB
 
     jne different
 
     ; Check end of files
+
     test ecx, ecx
     jz identical
 
-    ; Compare actual bytes
+    ; Compare actual contents
+
     mov esi, OFFSET bufA
     mov edi, OFFSET bufB
 

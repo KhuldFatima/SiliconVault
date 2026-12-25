@@ -15,8 +15,8 @@ RunShredDemo PROTO
 
     options BYTE "1. CPU information",13,10
             BYTE "2. Hex preview (16 bytes)",13,10
-            BYTE "3. Encrypt test.txt",13,10
-            BYTE "4. Decrypt test.svlt",13,10
+            BYTE "3. Encrypt a file",13,10
+            BYTE "4. Decrypt a file",13,10
             BYTE "5. Verify file integrity",13,10
             BYTE "6. Activity history",13,10
             BYTE "7. Shred demo (RAM only)",13,10
