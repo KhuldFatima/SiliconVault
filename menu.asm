@@ -9,6 +9,7 @@ DecryptSample PROTO
 CheckFiles PROTO
 LogChoice PROTO
 ShowHistory PROTO
+RunShredDemo PROTO
 
 .data
 
@@ -18,10 +19,11 @@ ShowHistory PROTO
             BYTE "4. Decrypt test.svlt",13,10
             BYTE "5. Verify file integrity",13,10
             BYTE "6. Activity history",13,10
+            BYTE "7. Shred demo (RAM only)",13,10
             BYTE "0. Exit",13,10
             BYTE "Choice: ",0
 
-    invalidMsg BYTE "Please enter a number from 0 to 6.",0
+    invalidMsg BYTE "Please enter a number from 0 to 7.",0
 
 .code
 
@@ -35,8 +37,6 @@ again:
     call WriteString
 
     call ReadChoice
-
-    ; Record user activity
     call LogChoice
 
     cmp eax, 0
@@ -60,9 +60,17 @@ again:
     cmp eax, 6
     je historyPage
 
+    cmp eax, 7
+    je demoPage
+
     mov edx, OFFSET invalidMsg
     call WriteString
 
+    jmp pausePage
+
+demoPage:
+
+    call RunShredDemo
     jmp pausePage
 
 cpuPage:

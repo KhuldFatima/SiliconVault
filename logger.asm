@@ -15,20 +15,31 @@ INCLUDE Irvine32.inc
     a3 BYTE "Encryption",0
     a4 BYTE "Decryption",0
     a5 BYTE "Integrity check",0
+    a6 BYTE "Shred demo (RAM)",0
 
     labelsTable DWORD OFFSET a1, OFFSET a2,
-                      OFFSET a3, OFFSET a4, OFFSET a5
+                      OFFSET a3, OFFSET a4,
+                      OFFSET a5, OFFSET a6
 
 .code
 
-; Store selected operation
 LogChoice PROC USES eax edx
+
+    cmp eax, 7
+    jne normalChoice
+
+    mov eax, 6
+    jmp recordChoice
+
+normalChoice:
 
     cmp eax, 1
     jb skipLog
 
     cmp eax, 5
     ja skipLog
+
+recordChoice:
 
     mov edx, nextSlot
     mov history[edx], al
@@ -38,7 +49,6 @@ LogChoice PROC USES eax edx
     cmp edx, 10
     jb saveSlot
 
-    ; Return to first position
     xor edx, edx
 
 saveSlot:
@@ -56,7 +66,7 @@ skipLog:
 
 LogChoice ENDP
 
-; Display activity history
+
 ShowHistory PROC USES esi edi
 
     mov edx, OFFSET titleMsg
