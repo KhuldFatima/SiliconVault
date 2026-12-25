@@ -7,6 +7,8 @@ DisplayHardwareInfo PROTO
 EncryptSample PROTO
 DecryptSample PROTO
 CheckFiles PROTO
+LogChoice PROTO
+ShowHistory PROTO
 
 .data
 
@@ -15,10 +17,11 @@ CheckFiles PROTO
             BYTE "3. Encrypt test.txt",13,10
             BYTE "4. Decrypt test.svlt",13,10
             BYTE "5. Verify file integrity",13,10
+            BYTE "6. Activity history",13,10
             BYTE "0. Exit",13,10
             BYTE "Choice: ",0
 
-    invalidMsg BYTE "Please enter a number from 0 to 5.",0
+    invalidMsg BYTE "Please enter a number from 0 to 6.",0
 
 .code
 
@@ -32,6 +35,9 @@ again:
     call WriteString
 
     call ReadChoice
+
+    ; Record user activity
+    call LogChoice
 
     cmp eax, 0
     je done
@@ -50,6 +56,9 @@ again:
 
     cmp eax, 5
     je comparePage
+
+    cmp eax, 6
+    je historyPage
 
     mov edx, OFFSET invalidMsg
     call WriteString
@@ -79,6 +88,11 @@ decryptPage:
 comparePage:
 
     call CheckFiles
+    jmp pausePage
+
+historyPage:
+
+    call ShowHistory
 
 pausePage:
 
