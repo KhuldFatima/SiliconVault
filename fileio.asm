@@ -2,19 +2,81 @@ INCLUDE Irvine32.inc
 
 .data
 
-    askPath BYTE "File path (without quotes): ", 0
+    firstMsg BYTE "Input file: ",0
+    newMsg BYTE "New output file: ",0
+    secondMsg BYTE "File to compare: ",0
+    cancelMsg BYTE "Cancelled. Use 1-258 characters per path.",0
+
+    askPath BYTE "File path (without quotes): ",0
     pathBuf BYTE 260 DUP(0)
 
     sampleBytes BYTE 16 DUP(0)
 
-    failedMsg BYTE "Could not open or read file.", 0
-    emptyMsg BYTE "File is empty.", 0
+    failedMsg BYTE "Could not open or read file.",0
+    emptyMsg BYTE "File is empty.",0
 
 .code
 
+; Accept input and output paths
+
+AskPaths PROC USES esi edi, firstPtr:DWORD, secondPtr:DWORD, compareMode:DWORD
+
+    mov esi, firstPtr
+    mov edi, secondPtr
+
+    mov edx, OFFSET firstMsg
+    call WriteString
+
+    mov edx, esi
+    mov ecx, 259
+    call ReadString
+
+    test eax, eax
+    jz cancelPaths
+
+    cmp eax, 259
+    jae cancelPaths
+
+    mov edx, OFFSET newMsg
+
+    cmp compareMode, 0
+    je askSecond
+
+    mov edx, OFFSET secondMsg
+
+askSecond:
+
+    call WriteString
+
+    mov edx, edi
+    mov ecx, 259
+    call ReadString
+
+    test eax, eax
+    jz cancelPaths
+
+    cmp eax, 259
+    jae cancelPaths
+
+    mov eax, 1
+    ret
+
+cancelPaths:
+
+    mov edx, OFFSET cancelMsg
+    call WriteString
+    call Crlf
+
+    xor eax, eax
+    ret
+
+AskPaths ENDP
+
+
+; Display first 16 bytes of selected file
+
 PreviewFile PROC USES esi ebx
 
-    ; Ask user for file path
     mov edx, OFFSET askPath
     call WriteString
 
@@ -22,7 +84,6 @@ PreviewFile PROC USES esi ebx
     mov ecx, 259
     call ReadString
 
-    ; Open selected file
     mov edx, OFFSET pathBuf
     call OpenInputFile
 
@@ -31,7 +92,6 @@ PreviewFile PROC USES esi ebx
 
     mov ebx, eax
 
-    ; Read first 16 bytes
     mov edx, OFFSET sampleBytes
     mov ecx, 16
     call ReadFromFile
@@ -40,18 +100,16 @@ PreviewFile PROC USES esi ebx
 
     mov esi, eax
 
-    ; Close file
     mov eax, ebx
     call CloseFile
 
-    ; Check for empty file
     test esi, esi
     jz noBytes
 
-    ; Display hexadecimal bytes
     mov ecx, esi
     mov esi, OFFSET sampleBytes
     mov ebx, 1
+
     call DumpMem
 
     ret
