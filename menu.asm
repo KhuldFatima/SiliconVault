@@ -1,6 +1,9 @@
 INCLUDE Irvine32.inc
 
 ShowTitle PROTO
+ShowMenu PROTO
+BadChoice PROTO
+CloseUI PROTO
 ReadChoice PROTO
 PreviewFile PROTO
 DisplayHardwareInfo PROTO
@@ -13,64 +16,79 @@ RunShredDemo PROTO
 
 .data
 
-    options BYTE "1. CPU information",13,10
-            BYTE "2. Hex preview (16 bytes)",13,10
-            BYTE "3. Encrypt a file",13,10
-            BYTE "4. Decrypt a file",13,10
-            BYTE "5. Verify file integrity",13,10
-            BYTE "6. Activity history",13,10
-            BYTE "7. Shred demo (RAM only)",13,10
-            BYTE "0. Exit",13,10
-            BYTE "Choice: ",0
+    p1 BYTE "  CPU INFORMATION",0
+    p2 BYTE "  HEX PREVIEW",0
+    p3 BYTE "  ENCRYPT  /  Choose a new output name (.svlt)",0
+    p4 BYTE "  DECRYPT  /  Choose a new output name",0
+    p5 BYTE "  COMPARE  /  Select two existing files",0
+    p6 BYTE "  SESSION HISTORY",0
+    p7 BYTE "  SHRED DEMO  /  RAM only",0
 
-    invalidMsg BYTE "Please enter a number from 0 to 7.",0
+    pages DWORD OFFSET p1, OFFSET p2, OFFSET p3, OFFSET p4
+          DWORD OFFSET p5, OFFSET p6, OFFSET p7
 
 .code
 
-RunMenu PROC
+RunMenu PROC USES ebx
 
 again:
 
-    call ShowTitle
+    ; Display main menu
 
-    mov edx, OFFSET options
-    call WriteString
-
+    call ShowMenu
     call ReadChoice
-    call LogChoice
 
-    cmp eax, 0
-    je done
+    ; Check exit option
 
-    cmp eax, 1
-    je cpuPage
+    test eax, eax
+    jz done
 
-    cmp eax, 2
-    je filePage
-
-    cmp eax, 3
-    je encryptPage
-
-    cmp eax, 4
-    je decryptPage
-
-    cmp eax, 5
-    je comparePage
-
-    cmp eax, 6
-    je historyPage
+    ; Validate choice
 
     cmp eax, 7
-    je demoPage
+    ja invalidInput
 
-    mov edx, OFFSET invalidMsg
+    ; Preserve selected option
+
+    mov ebx, eax
+
+    call LogChoice
+
+    ; Display separate operation screen
+
+    call ShowTitle
+
+    mov edx, pages[ebx*4-4]
     call WriteString
+    call Crlf
+    call Crlf
 
-    jmp pausePage
+    ; Select functionality
 
-demoPage:
+    cmp ebx, 1
+    je cpuPage
+
+    cmp ebx, 2
+    je filePage
+
+    cmp ebx, 3
+    je encryptPage
+
+    cmp ebx, 4
+    je decryptPage
+
+    cmp ebx, 5
+    je comparePage
+
+    cmp ebx, 6
+    je historyPage
 
     call RunShredDemo
+    jmp pausePage
+
+invalidInput:
+
+    call BadChoice
     jmp pausePage
 
 cpuPage:
@@ -106,9 +124,12 @@ pausePage:
 
     call Crlf
     call WaitMsg
+
     jmp again
 
 done:
+
+    call CloseUI
 
     ret
 
