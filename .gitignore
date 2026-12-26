@@ -361,3 +361,19 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# SiliconVault local testing files
+/test.txt
+/restored.txt
+/notes.txt
+/recovered.txt
+/SiliconTest.txt
+/SiliconRecovered.txt
+
+# Encrypted output files
+*.svlt
+
+# Temporary test directory
+/test-files/
+
+# Local activity logs
+*.log
