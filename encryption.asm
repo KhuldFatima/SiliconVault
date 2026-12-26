@@ -3,86 +3,144 @@ INCLUDELIB crypt32.lib
 
 CryptProtectData PROTO STDCALL :DWORD,:DWORD,:DWORD,:DWORD,:DWORD,:DWORD,:DWORD
 
+CryptUnprotectData PROTO STDCALL :DWORD,:DWORD,:DWORD,:DWORD,:DWORD,:DWORD,:DWORD
+
 LocalFree PROTO STDCALL :DWORD
 
-AskPaths PROTO :DWORD, :DWORD, :DWORD
+AskPaths PROTO :DWORD,:DWORD,:DWORD
+
+; File size limits
+
+PLAIN_LIMIT EQU 1048576
+SEALED_LIMIT EQU 1114112
+
+.data?
+
+    bufferData BYTE (SEALED_LIMIT+1) DUP(?)
 
 .data
 
     srcName BYTE 260 DUP(0)
     dstName BYTE 260 DUP(0)
 
-    plainBuf BYTE 4097 DUP(?)
-
-    inBlob DWORD 0, OFFSET plainBuf
+    inBlob DWORD 0, OFFSET bufferData
     outBlob DWORD 0,0
 
     countIO DWORD ?
 
-    okMsg BYTE "Encryption successful. Original unchanged.",0
-    badFile BYTE "Invalid file. Supported size: 1-4096 bytes.",0
-    badCrypt BYTE "Windows encryption failed.",0
-    badSave BYTE "Cannot create output. Check path or existing file.",0
-    badWrite BYTE "Write incomplete. Do not use output.",0
+    openErr BYTE "Cannot open input. Check the path and permissions.",0
+    readErr BYTE "Could not read the input file.",0
+    emptyErr BYTE "The input file is empty.",0
+    largeErr BYTE "File exceeds the selected operation's size limit.",0
+    cryptoErr BYTE "Windows could not process this file.",0
+    saveErr BYTE "Cannot create output. Choose a new writable path.",0
+    writeErr BYTE "Incomplete write. Do not use this output.",0
+
+    encOK BYTE "Encryption successful. Original unchanged.",0
+    decOK BYTE "Decryption successful.",0
 
 .code
 
-EncryptSample PROC USES ebx esi
+; Shared encryption and decryption procedure
 
-    ; Request file paths
+ProcessFile PROC USES ebx esi edi, decryptMode:DWORD
+
+    ; Request input and output paths
 
     invoke AskPaths, ADDR srcName, ADDR dstName, 0
 
     test eax, eax
-    jnz pathsReady
+    jz finished
 
-    ret
+    ; Select file size limit
 
-pathsReady:
+    mov edi, PLAIN_LIMIT
 
-    ; Open original file
+    cmp decryptMode, 0
+    je openSource
+
+    mov edi, SEALED_LIMIT
+
+openSource:
+
+    ; Open selected file
+
+    mov esi, OFFSET openErr
 
     mov edx, OFFSET srcName
     call OpenInputFile
 
     cmp eax, INVALID_HANDLE_VALUE
-    je inputError
+    je showError
 
     mov ebx, eax
 
-    ; Read file contents
+    ; Read one extra byte to detect oversized files
 
-    invoke ReadFile, ebx, ADDR plainBuf, 4097, ADDR countIO, 0
+    lea ecx, [edi+1]
+
+    invoke ReadFile, ebx, ADDR bufferData, ecx, ADDR countIO, 0
 
     mov esi, eax
 
     invoke CloseHandle, ebx
 
     test esi, esi
-    jz inputError
 
-    ; Validate file size
+    mov esi, OFFSET readErr
+    jz showError
 
+    ; Detect empty file
+
+    mov esi, OFFSET emptyErr
     mov eax, countIO
 
     test eax, eax
-    jz inputError
+    jz showError
 
-    cmp eax, 4096
-    ja inputError
+    ; Detect oversized file
+
+    mov esi, OFFSET largeErr
+
+    cmp eax, edi
+    ja showError
 
     mov inBlob, eax
 
-    ; Encrypt using Windows DPAPI
+    ; Select encryption or decryption
+
+    mov esi, OFFSET cryptoErr
+
+    cmp decryptMode, 0
+    jne unseal
+
+    ; Encryption
 
     invoke CryptProtectData, ADDR inBlob, 0, 0, 0, 0, 1, ADDR outBlob
 
+    jmp checkResult
+
+unseal:
+
+    ; Decryption
+
+    invoke CryptUnprotectData, ADDR inBlob, 0, 0, 0, 0, 1, ADDR outBlob
+
+checkResult:
+
     test eax, eax
-    jz cryptoError
+    jz showError
 
-    ; Create encrypted output file
+    ; Validate output size
 
-    mov esi, OFFSET badSave
+    mov esi, OFFSET largeErr
+
+    cmp outBlob, SEALED_LIMIT
+    ja releaseData
+
+    ; Create a new output file
+
+    mov esi, OFFSET saveErr
 
     invoke CreateFile, ADDR dstName, GENERIC_WRITE, 0, 0, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, 0
 
@@ -90,9 +148,10 @@ pathsReady:
     je releaseData
 
     mov ebx, eax
-    mov esi, OFFSET badWrite
 
-    ; Write encrypted data
+    ; Write processed data
+
+    mov esi, OFFSET writeErr
 
     invoke WriteFile, ebx, outBlob[4], outBlob, ADDR countIO, 0
 
@@ -104,7 +163,14 @@ pathsReady:
     cmp eax, outBlob
     jne closeOutput
 
-    mov esi, OFFSET okMsg
+    ; Select success message
+
+    mov esi, OFFSET encOK
+
+    cmp decryptMode, 0
+    je closeOutput
+
+    mov esi, OFFSET decOK
 
 closeOutput:
 
@@ -114,22 +180,44 @@ releaseData:
 
     invoke LocalFree, outBlob[4]
 
+    cmp esi, OFFSET encOK
+    je success
+
+    cmp esi, OFFSET decOK
+    je success
+
+showError:
+
+    mov eax, lightRed
+    jmp display
+
+success:
+
+    mov eax, lightGreen
+
+display:
+
+    call SetTextColor
+
     mov edx, esi
-    jmp reportResult
-
-inputError:
-
-    mov edx, OFFSET badFile
-    jmp reportResult
-
-cryptoError:
-
-    mov edx, OFFSET badCrypt
-
-reportResult:
-
     call WriteString
     call Crlf
+
+    mov eax, white
+    call SetTextColor
+
+finished:
+
+    ret
+
+ProcessFile ENDP
+
+
+; Encryption entry procedure
+
+EncryptSample PROC
+
+    invoke ProcessFile, 0
 
     ret
 

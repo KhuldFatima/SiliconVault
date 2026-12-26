@@ -25,8 +25,8 @@ ENDM
 
     fileLabel BYTE 13,10,"  PROTECT",13,10,0
 
-    fileItems BYTE "    [3]  Encrypt a file      (up to 4 KB)",13,10
-              BYTE "    [4]  Decrypt a file      (up to 8 KB)",13,10
+    fileItems BYTE "    [3]  Encrypt a file      (up to 1 MiB)",13,10
+              BYTE "    [4]  Decrypt a file      (up to 1088 KiB)",13,10
               BYTE "    [5]  Compare two files",13,10,0
 
     toolsLabel BYTE 13,10,"  SESSION & DEMO",13,10,0
@@ -42,8 +42,6 @@ ENDM
     byeMsg BYTE "  Session closed.",13,10,0
 
 .code
-
-; Display application header
 
 ShowTitle PROC
 
@@ -63,8 +61,6 @@ ShowTitle PROC
 
 ShowTitle ENDP
 
-
-; Display complete main menu
 
 ShowMenu PROC
 
@@ -90,8 +86,6 @@ ShowMenu PROC
 ShowMenu ENDP
 
 
-; Display invalid choice message
-
 BadChoice PROC
 
     Paint lightRed, badMsg
@@ -103,8 +97,6 @@ BadChoice PROC
 
 BadChoice ENDP
 
-
-; Display exit message
 
 CloseUI PROC
 
