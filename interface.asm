@@ -1,6 +1,6 @@
 INCLUDE Irvine32.inc
 
-; Macro for coloured text
+; Reusable coloured text macro
 
 Paint MACRO shade, msg
 
@@ -14,34 +14,71 @@ ENDM
 
 .data
 
-    ruleLine BYTE "  ----------------------------------------------------",13,10,0
+    ; Application branding
 
-    brand BYTE "  SILICONVAULT                         FILE SECURITY",13,10,0
+    lineMsg BYTE "  ----------------------------------------------------",13,10,0
 
-    sysLabel BYTE 13,10,"  INSPECT",13,10,0
+    brand BYTE 14 DUP(' '),"SILICONVAULT - FILE SECURITY",13,10,0
 
-    sysItems BYTE "    [1]  CPU information",13,10
-             BYTE "    [2]  Hex preview (first 16 bytes)",13,10,0
 
-    fileLabel BYTE 13,10,"  PROTECT",13,10,0
+    ; Welcome screen
 
-    fileItems BYTE "    [3]  Encrypt a file      (up to 1 MiB)",13,10
-              BYTE "    [4]  Decrypt a file      (up to 1088 KiB)",13,10
-              BYTE "    [5]  Compare two files",13,10,0
+    projectTitle BYTE 20 DUP(' '),"COAL LAB PROJECT",13,10,0
 
-    toolsLabel BYTE 13,10,"  SESSION & DEMO",13,10,0
+    descOne BYTE 8 DUP(' '),"File Encryption & Integrity Verification",13,10,0
 
-    toolItems BYTE "    [6]  Activity history",13,10
+    author BYTE 22 DUP(' '),"Khuld Fatima",13,10,0
+
+    school BYTE 23 DUP(' '),"2025CYS69",13,10,0
+
+    nextMsg BYTE 14 DUP(' '),"Press any key to continue...",13,10,0
+
+
+    ; About section
+
+    aboutAuthor BYTE "  Khuld Fatima  2025CYS69",13,10,13,10,0
+
+    details BYTE "  Built with MASM x86 and Irvine32",13,10,13,10
+            BYTE "  Protection    Windows DPAPI (current user)",13,10
+            BYTE "  CPU info      CPUID for display only",13,10
+            BYTE "  Comparison    Byte by byte",13,10
+            BYTE "  Shred demo    Clears a 16-byte RAM buffer",13,10
+            BYTE "  History       Last 10 requests this session",13,10,0
+
+
+    ; Main menu sections
+
+    inspectMsg BYTE 13,10,"  INSPECT",13,10,0
+
+    inspectList BYTE "    [1]  CPU information",13,10
+                BYTE "    [2]  Hex preview (first 16 bytes)",13,10,0
+
+    protectMsg BYTE 13,10,"  PROTECT",13,10,0
+
+    protectList BYTE "    [3]  Encrypt a file      (up to 1 MiB)",13,10
+                BYTE "    [4]  Decrypt a file      (up to 1088 KiB)",13,10
+                BYTE "    [5]  Compare two files",13,10,0
+
+    toolsMsg BYTE 13,10,"  SESSION & DEMO",13,10,0
+
+    toolsList BYTE "    [6]  Activity history",13,10
               BYTE "    [7]  Shred demo          (RAM only)",13,10
-              BYTE 13,10,"    [0]  Exit",13,10,0
+              BYTE "    [8]  About SiliconVault",13,10,13,10
+              BYTE "    [0]  Exit",13,10,0
 
-    promptMsg BYTE "  Select [0-7] > ",0
 
-    badMsg BYTE "  Invalid choice. Enter one digit from 0 to 7.",13,10,0
+    ; User prompts
+
+    promptMsg BYTE "  Select [0-8] > ",0
+
+    badMsg BYTE "  Enter one digit from 0 to 8.",13,10,0
 
     byeMsg BYTE "  Session closed.",13,10,0
 
 .code
+
+
+; Application header
 
 ShowTitle PROC
 
@@ -50,9 +87,9 @@ ShowTitle PROC
 
     call Clrscr
 
-    Paint lightBlue, ruleLine
+    Paint lightBlue, lineMsg
     Paint lightCyan, brand
-    Paint lightBlue, ruleLine
+    Paint lightBlue, lineMsg
 
     mov eax, white
     call SetTextColor
@@ -62,29 +99,77 @@ ShowTitle PROC
 ShowTitle ENDP
 
 
+; Welcome screen
+
+Welcome PROC
+
+    call ShowTitle
+
+    call Crlf
+
+    Paint lightBlue, projectTitle
+
+    call Crlf
+
+    Paint lightGray, descOne
+
+    call Crlf
+
+    Paint white, author
+    Paint lightGray, school
+
+    call Crlf
+
+    Paint lightBlue, lineMsg
+
+    call Crlf
+
+    Paint lightGray, nextMsg
+
+    call ReadChar
+
+    ret
+
+Welcome ENDP
+
+
+; About section
+
+ShowAbout PROC
+
+    Paint white, aboutAuthor
+    Paint lightGray, details
+
+    ret
+
+ShowAbout ENDP
+
+
+; Main menu
+
 ShowMenu PROC
 
     call ShowTitle
 
-    Paint lightCyan, sysLabel
-    Paint white, sysItems
+    Paint lightBlue, inspectMsg
+    Paint white, inspectList
 
-    Paint lightCyan, fileLabel
-    Paint white, fileItems
+    Paint lightBlue, protectMsg
+    Paint white, protectList
 
-    Paint lightCyan, toolsLabel
-    Paint white, toolItems
+    Paint lightBlue, toolsMsg
+    Paint white, toolsList
 
-    Paint lightBlue, ruleLine
-    Paint lightGreen, promptMsg
+    Paint lightBlue, lineMsg
 
-    mov eax, white
-    call SetTextColor
+    Paint white, promptMsg
 
     ret
 
 ShowMenu ENDP
 
+
+; Invalid input handling
 
 BadChoice PROC
 
@@ -98,12 +183,11 @@ BadChoice PROC
 BadChoice ENDP
 
 
+; Application exit
+
 CloseUI PROC
 
-    Paint lightGreen, byeMsg
-
-    mov eax, lightGray
-    call SetTextColor
+    Paint lightGray, byeMsg
 
     ret
 
